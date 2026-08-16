@@ -1,0 +1,6 @@
+# 临时与无关文件
+_shot-*.png
+_dom-*.html
+__pycache__/
+*.pyc
+.DS_Store

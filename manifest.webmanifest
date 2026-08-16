@@ -1,0 +1,16 @@
+{
+  "name": "德州扑克计分器",
+  "short_name": "扑克计分",
+  "description": "无筹码也能玩德州扑克：手机放桌面中央，点筹码下注，自动换算人民币",
+  "lang": "zh-CN",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0e2a1f",
+  "theme_color": "#0e2a1f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

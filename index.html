@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e2a1f">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="无筹码也能玩德州扑克：手机放桌面中央，点击座位下注，筹码飞入底池，自动换算人民币。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="扑克计分器">
+<title>德州扑克计分器</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ============ 设置页 ============ -->
+  <section id="screen-setup" class="screen">
+    <div class="setup-wrap">
+      <header class="setup-head">
+        <div class="chip logo-chip" style="--c:#eab308; width:56px; height:56px; font-size:22px;">♠</div>
+        <h1>德州扑克计分器</h1>
+        <p>手机放牌桌中央 · 点筹码下注 · 自动算钱</p>
+      </header>
+
+      <div class="card">
+        <h2>💰 真钱换算</h2>
+        <div class="rate-row">
+          <span>1 元人民币 =</span>
+          <input id="rate-input" type="number" min="1" step="any" inputmode="decimal" value="100">
+          <span>筹码</span>
+        </div>
+        <p id="rate-preview" class="preview"></p>
+      </div>
+
+      <div class="card">
+        <h2>👥 玩家与买入</h2>
+        <div class="row-head">
+          <span></span><span>玩家昵称</span><span>买入筹码</span><span>折合</span><span></span>
+        </div>
+        <div id="player-list"></div>
+        <div class="quick-btns" id="quick-btns">
+          <button class="quick-btn" data-n="2">2人</button>
+          <button class="quick-btn" data-n="3">3人</button>
+          <button class="quick-btn" data-n="4">4人</button>
+          <button class="quick-btn" data-n="5">5人</button>
+          <button class="quick-btn" data-n="6">6人</button>
+          <button class="quick-btn" data-n="7">7人</button>
+          <button class="quick-btn" data-n="8">8人</button>
+          <button class="quick-btn" data-n="9">9人</button>
+        </div>
+        <button id="btn-add-player" class="btn ghost full">＋ 添加玩家</button>
+      </div>
+
+      <button id="btn-start" class="btn primary big full">开始游戏</button>
+
+      <div class="setup-foot">
+        <button id="btn-demo" class="link">看看示例对局 →</button>
+        <button id="btn-clear" class="link hidden">清空旧对局</button>
+      </div>
+      <p class="hint">💡 将手机平放在牌桌中央，每位玩家点击自己朝向的座位即可下注。</p>
+    </div>
+  </section>
+
+  <!-- ============ 牌桌面 ============ -->
+  <section id="screen-table" class="screen">
+    <header class="topbar">
+      <button id="btn-settings" class="icon-btn" title="设置">⚙️</button>
+      <div class="title">
+        <span id="hand-no">第 1 手</span>
+        <span id="pot-mini">底池 ¥0</span>
+      </div>
+      <button id="btn-rotate" class="icon-btn" title="旋转座位">⟳</button>
+      <button id="btn-settle" class="icon-btn" title="结算本手">💰</button>
+      <button id="btn-exit" class="icon-btn" title="退出">✕</button>
+    </header>
+
+    <div id="table-area">
+      <div id="felt"></div>
+      <div id="pot">
+        <div id="pot-pile"></div>
+        <div id="pot-label">底 池</div>
+        <div id="pot-count">0</div>
+        <div id="pot-money">¥0</div>
+      </div>
+      <div id="seats"></div>
+    </div>
+
+    <footer class="bottombar">
+      <button id="prev-player" class="icon-btn">‹</button>
+      <div id="turn-info">行动：<b id="turn-name">—</b> · 庄家：<b id="dealer-name">—</b></div>
+      <button id="next-player" class="icon-btn">›</button>
+    </footer>
+  </section>
+</div>
+
+<!-- ============ 下注面板（居中，自动朝向下注玩家） ============ -->
+<div id="sheet-backdrop" class="backdrop"></div>
+<section id="sheet" class="sheet" role="dialog" aria-label="下注面板">
+  <div id="sheet-inner">
+    <div class="sheet-head">
+      <span id="sheet-avatar" class="avatar"></span>
+      <div class="sheet-who">
+        <div id="sheet-name" class="sheet-name">玩家</div>
+        <div id="sheet-stack" class="sheet-stack">筹码 0 · ¥0</div>
+      </div>
+      <div id="sheet-bet" class="betbig">下注 0</div>
+      <button id="sheet-close" class="icon-btn">✕</button>
+    </div>
+    <div id="chips-grid" class="chips-grid"></div>
+    <div class="sheet-actions">
+      <button id="act-allin" class="btn danger">全部下注</button>
+      <button id="act-undo" class="btn">撤销一步</button>
+      <button id="act-fold" class="btn">弃牌</button>
+      <button id="act-dealer" class="btn">设为庄家</button>
+      <button id="act-rebuy" class="btn">补码</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 结算面板 ============ -->
+<div id="settle-backdrop" class="backdrop"></div>
+<section id="settle" class="bottom-sheet" role="dialog" aria-label="结算">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title">💰 结算第 <span id="settle-hand">1</span> 手</h2>
+  <p class="sheet-sub">选择本手赢家，底池自动平分</p>
+  <div id="winner-grid" class="winner-grid"></div>
+  <p id="share-info" class="share-info"></p>
+  <div class="settle-actions">
+    <button id="btn-settle-all" class="btn ghost">全选</button>
+    <button id="btn-settle-confirm" class="btn primary">结算并开始下一手</button>
+  </div>
+  <div class="settle-table">
+    <div class="row-head">
+      <span></span><span>玩家</span><span>买入</span><span>筹码</span><span>盈亏</span>
+    </div>
+    <div id="settle-rows"></div>
+  </div>
+  <div class="settle-foot">
+    <button id="btn-settle-end" class="btn danger">结束游戏</button>
+    <button id="settle-close" class="btn ghost">返回牌桌</button>
+  </div>
+</section>
+
+<!-- ============ 设置面板 ============ -->
+<div id="settings-backdrop" class="backdrop"></div>
+<section id="settings" class="bottom-sheet" role="dialog" aria-label="设置">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title">⚙️ 设置</h2>
+  <label class="set-row">
+    <span>汇率（1 元 = 多少筹码）</span>
+    <input id="set-rate" type="number" min="1" step="any" inputmode="decimal">
+  </label>
+  <label class="set-row">
+    <span>筹码面额（逗号分隔）</span>
+    <input id="set-denoms" type="text" inputmode="numeric">
+  </label>
+  <label class="set-row">
+    <span>点击音效</span>
+    <input id="set-sound" type="checkbox" class="switch">
+  </label>
+  <div class="settle-actions">
+    <button id="btn-set-reset" class="btn danger">重置所有数据</button>
+    <button id="btn-set-save" class="btn primary">保存</button>
+  </div>
+  <div class="settle-foot">
+    <button id="settings-close" class="btn ghost full">关闭</button>
+  </div>
+</section>
+
+<div id="fx-layer"></div>
+<div id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
